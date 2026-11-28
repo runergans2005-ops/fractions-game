@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Найди пару: дроби</title>
+<style>
+:root{--bg1:#f6c445;--bg2:#e8892b;--card:#3a9a4a;--ink:#fff;--panel:#fff;--txt:#222;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#8a6a14;--bg2:#7a3f0c;--panel:#2b2b2b;--txt:#f1f1f1}}
+:root[data-theme="dark"]{--bg1:#8a6a14;--bg2:#7a3f0c;--panel:#2b2b2b;--txt:#f1f1f1}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));background-attachment:fixed;color:var(--txt);padding:12px}
+h1{margin:4px 0;font-size:20px;text-align:center;color:#fff;text-shadow:0 1px 3px #0006}
+.bar{display:flex;justify-content:center;gap:16px;color:#fff;font-weight:600;margin-bottom:10px}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:560px;margin:0 auto}
+@media (min-width:600px){#grid{grid-template-columns:repeat(5,1fr)}}
+.c{aspect-ratio:1/1;border:4px solid var(--card);border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,6vw,34px);font-weight:700;color:var(--ink);background:var(--card);padding:0;transition:transform .15s,opacity .35s}
+.c.pic{background:#fff}
+.c svg{width:90%;height:90%}
+.c.sel{outline:4px solid #ffeb3b;transform:scale(1.06)}
+.c.gone{opacity:0;transform:scale(.3);pointer-events:none}
+.c.bad{animation:sh .35s;border-color:#d33}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#win{display:none;max-width:420px;margin:16px auto;background:var(--panel);padding:16px;border-radius:12px;text-align:center}
+button.r{font-size:16px;padding:10px 20px;border:0;border-radius:8px;background:var(--card);color:#fff;cursor:pointer;margin-top:8px}
+</style></head><body>
+<h1>Найди пару: картинка и дробь</h1>
+<div class="bar"><span>Найдено: <b id="n">0</b>/10</span><span>Ошибки: <b id="e">0</b></span></div>
+<div id="grid"></div>
+<div id="win"><div style="font-size:22px;font-weight:700">🎉 Молодец! Все пары найдены</div><div id="wt"></div><button class="r" onclick="start()">Играть снова</button></div>
+<script>
+var G='#2fa84f',R='#e32222',P='#e020c8',Y='#ffe81a',B='#1ea7e8',W='#fff',S='#222';
+function pt(cx,cy,r,a){a=a*Math.PI/180;return[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)]}
+function wrap(x){return '<svg viewBox="0 0 100 100">'+x+'</svg>'}
+function pie(n,fills,col,hatch){var s='<defs><pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#555" stroke-width="1.5"/></pattern></defs>';
+for(var i=0;i<n;i++){var a=-90+i*360/n,b=a+360/n,p=pt(50,50,44,a),q=pt(50,50,44,b),f=fills.indexOf(i)>=0?(hatch?'url(#h)':col):W;
+s+='<path d="M50 50L'+p+'A44 44 0 0 1 '+q+'Z" fill="'+f+'" stroke="'+S+'" stroke-width="1.2"/>'}return wrap(s)}
+function star(){var s='';for(var i=0;i<6;i++){var t=i*60,p=[[50,50],pt(50,50,26,t-30),pt(50,50,46,t),pt(50,50,26,t+30)];
+s+='<polygon points="'+p.join(' ')+'" fill="'+(i==1||i==4?G:W)+'" stroke="'+S+'" stroke-width="1.2"/>'}return wrap(s)}
+function tri(){function V(r,c){return[50+(c-r/2)*28,8+r*28]}var s='',f=['2,0','2,1','2,2','1,0','1,1'];
+for(var r=0;r<3;r++)for(var c=0;c<=r;c++){s+='<polygon points="'+[V(r,c),V(r+1,c),V(r+1,c+1)].join(' ')+'" fill="'+(f.indexOf(r+','+c)>=0?R:W)+'" stroke="'+S+'" stroke-width="1.2"/>'}
+for(var r=1;r<3;r++)for(var c=0;c<r;c++){s+='<polygon points="'+[V(r,c),V(r,c+1),V(r+1,c+1)].join(' ')+'" fill="'+W+'" stroke="'+S+'" stroke-width="1.2"/>'}return wrap(s)}
+function hexa(){var s='';for(var i=0;i<6;i++){var p=[[50,50],pt(50,50,44,i*60-60),pt(50,50,44,i*60)];
+s+='<polygon points="'+p.join(' ')+'" fill="'+(i%2?W:R)+'" stroke="'+S+'" stroke-width="1.5"/>'}return wrap(s)}
+function sq(){var c=[['10,10 90,10 50,50',G],['90,10 90,90 50,50',G],['10,90 90,90 50,50',G],['10,10 10,90 50,50',W]],s='';
+c.forEach(function(x){s+='<polygon points="'+x[0]+'" fill="'+x[1]+'" stroke="'+S+'" stroke-width="1.5"/>'});return wrap(s)}
+function grid4(){return wrap('<rect x="10" y="10" width="40" height="40" fill="'+W+'" stroke="'+S+'"/><rect x="50" y="10" width="40" height="40" fill="'+Y+'" stroke="'+S+'"/><rect x="10" y="50" width="40" height="40" fill="'+W+'" stroke="'+S+'"/><rect x="50" y="50" width="40" height="40" fill="'+W+'" stroke="'+S+'"/>')}
+function stripes(){var s='';for(var i=0;i<5;i++)s+='<rect x="'+(10+i*16)+'" y="10" width="16" height="80" fill="'+(i==1||i==3?R:W)+'" stroke="'+S+'"/>';return wrap(s)}
+function half(){return wrap('<path d="M50 6A44 44 0 0 0 50 94Z" fill="'+Y+'" stroke="'+S+'"/><path d="M50 6A44 44 0 0 1 50 94Z" fill="'+B+'" stroke="'+S+'"/>')}
+function pizza(){var s='<circle cx="50" cy="50" r="44" fill="#c98a45"/><circle cx="50" cy="50" r="37" fill="#e8a94a"/>',d=[[50,50],[35,38],[65,36],[36,64],[64,63],[50,28],[50,74],[27,52],[74,51]];
+d.forEach(function(p,i){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="'+(i%2?'#b3261e':'#d94a2b')+'"/>'});return wrap(s)}
+var PAIRS=[[star(),'2/6'],[pie(12,[0,1],0,1),'2/12'],[grid4(),'1/4'],[sq(),'3/4'],[pie(6,[0,1,2,3,4],P),'5/6'],[tri(),'5/9'],[stripes(),'2/5'],[pizza(),'1'],[hexa(),'3/6'],[half(),'1/2']];
+var sel=null,found=0,err=0,grid=document.getElementById('grid');
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(){sel=null;found=0;err=0;upd();document.getElementById('win').style.display='none';grid.innerHTML='';
+var cards=[];PAIRS.forEach(function(p,i){cards.push({i:i,t:'pic',h:p[0]});cards.push({i:i,t:'frac',h:p[1]})});
+shuffle(cards).forEach(function(c){var b=document.createElement('button');b.className='c '+c.t;b.innerHTML=c.h;b.onclick=function(){pick(b,c)};grid.appendChild(b)})}
+function upd(){document.getElementById('n').textContent=found;document.getElementById('e').textContent=err}
+function pick(b,c){
+ if(!sel){sel={b:b,c:c};b.classList.add('sel');return}
+ if(sel.b===b){b.classList.remove('sel');sel=null;return}
+ if(sel.c.t===c.t){sel.b.classList.remove('sel');sel={b:b,c:c};b.classList.add('sel');return}
+ var a=sel;sel=null;a.b.classList.remove('sel');
+ if(a.c.i===c.i){a.b.classList.add('gone');b.classList.add('gone');found++;upd();
+  if(found==10)setTimeout(function(){document.getElementById('wt').textContent='Ошибок: '+err;document.getElementById('win').style.display='block'},400)}
+ else{err++;upd();[a.b,b].forEach(function(x){x.classList.add('bad');setTimeout(function(){x.classList.remove('bad')},400)})}
+}
+start();
+</script></body></html>
